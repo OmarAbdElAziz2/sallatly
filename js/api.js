@@ -381,10 +381,12 @@
         await wait();
         const session = read(K.session, null);
         const orders = read(K.orders, []);
+        const last9 = (v) => String(v || '').replace(/\D/g, '').slice(-9);
         return orders.filter(
           (o) =>
             o.userEmail === session.user.email ||
-            o.customer.email === session.user.email,
+            o.customer.email === session.user.email ||
+            (last9(o.customer.phone) && last9(o.customer.phone) === last9(session.user.phone)),
         );
       };
       return call("/orders/mine", null, localMine).then((r) =>
