@@ -1,0 +1,117 @@
+/* Sallatly catalog — the single source of truth for the demo.
+   The storefront reads it through js/api.js, exactly the way it would read
+   the Express API in server/. Also requirable from Node for seeding. */
+(function (root) {
+  const categories = [
+    { slug: 'vegetables', nameAr: 'الخضروات', nameEn: 'Vegetables', taglineAr: 'طازجة يومياً', color: '#7C8422', colorEnd: '#5E6517', image: 'img/categories/vegetables.jpg' },
+    { slug: 'bakery', nameAr: 'المخبوزات', nameEn: 'Bakery', taglineAr: 'مخبوز طازج يومياً', color: '#6B1B5E', colorEnd: '#4C1142', image: 'img/categories/bakery.jpg' },
+    { slug: 'fruits', nameAr: 'الفواكه', nameEn: 'Fruits', taglineAr: 'طازجة يومياً', color: '#12634F', colorEnd: '#0A4739', image: 'img/categories/fruits.jpg' },
+    { slug: 'meat', nameAr: 'اللحوم', nameEn: 'Meat', taglineAr: 'لحوم طازجة يومياً', color: '#7A4A18', colorEnd: '#5A340F', image: 'img/categories/meat.jpg' },
+    { slug: 'fish', nameAr: 'الأسماك', nameEn: 'Seafood', taglineAr: 'طازجة من البحر', color: '#8C1420', colorEnd: '#680B15', image: 'img/categories/fish.jpg' },
+    { slug: 'drinks', nameAr: 'المشروبات', nameEn: 'Drinks', taglineAr: 'عصائر طبيعية', color: '#1B3A6B', colorEnd: '#122A50', image: 'img/categories/drinks.jpg' },
+    { slug: 'nuts', nameAr: 'المكسرات', nameEn: 'Nuts', taglineAr: 'محمّصة يومياً', color: '#A9641B', colorEnd: '#824A0F', image: 'img/categories/nuts.jpg' },
+    { slug: 'dairy', nameAr: 'الألبان والأجبان', nameEn: 'Dairy', taglineAr: 'منتجات يومية', color: '#0F5B6B', colorEnd: '#09414E', image: 'img/categories/dairy.jpg' }
+  ];
+
+  const p = (o) => Object.assign({ limited: true, featured: false, badge: '', badgeTone: 'orange' }, o);
+
+  const products = [
+    p({ slug: 'apples', nameAr: 'بساتين كوفمان التفاح المقرمش', nameEn: 'Kaufman Orchards Fresh McIntosh Apples', descriptionAr: 'تفاح أحمر مقرمش حلو المذاق، مقطوف هذا الأسبوع من بساتين كوفمان.', categorySlug: 'fruits', price: 1.25, oldPrice: 4.60, unit: 'كيلو', rating: 4.8, ratingCount: 1000, image: 'img/products/apples.jpg', badge: 'الأكثر مبيعاً', badgeTone: 'orange', stockLeft: 14, stockTotal: 60, featured: true }),
+    p({ slug: 'bananas', nameAr: 'موز كافنديش مالبري', nameEn: 'Cavendish Bananas', descriptionAr: 'موز كافنديش ناضج بدرجة مثالية، غني بالبوتاسيوم ومناسب لسلة الإفطار.', categorySlug: 'fruits', price: 8.50, oldPrice: 12.35, unit: 'كيلو', rating: 4.7, ratingCount: 860, image: 'img/products/bananas.jpg', badge: 'جديد', badgeTone: 'green', stockLeft: 22, stockTotal: 80, featured: true }),
+    p({ slug: 'avocado', nameAr: 'أفوكادو هاس طازج ناضج', nameEn: 'Hass Avocado', descriptionAr: 'أفوكادو هاس بقرص كريمي ونكهة خفيفة، جاهز للأكل اليوم.', categorySlug: 'fruits', price: 12.35, oldPrice: 16.90, unit: 'حبة', rating: 4.9, ratingCount: 640, image: 'img/products/avocado.jpg', badge: 'طازج اليوم', badgeTone: 'green', stockLeft: 9, stockTotal: 50, featured: true }),
+    p({ slug: 'strawberries', nameAr: 'فراولة حمراء مختارة', nameEn: 'Selected Red Strawberries', descriptionAr: 'فراولة حمراء لامعة حلوة، معبأة في علبة واقية من السحق.', categorySlug: 'fruits', price: 18.50, oldPrice: 24.00, unit: 'علبة ٥٠٠ غ', rating: 4.6, ratingCount: 410, image: 'img/products/strawberries.jpg', badge: '', stockLeft: 6, stockTotal: 40, featured: true }),
+    p({ slug: 'oranges', nameAr: 'برتقال أبو سرة عصيري', nameEn: 'Navel Oranges', descriptionAr: 'برتقال أبو سرة كثير العصير، مثالي للعصر الطازج صباحاً.', categorySlug: 'fruits', price: 9.90, oldPrice: 13.50, unit: 'كيلو', rating: 4.7, ratingCount: 520, image: 'img/products/oranges.jpg', badge: '', stockLeft: 18, stockTotal: 70 }),
+    p({ slug: 'grapes', nameAr: 'عنب أخضر بلا بذور', nameEn: 'Seedless Green Grapes', descriptionAr: 'عنب أخضر حبات كبيرة بلا بذور، مقرمش وحلو.', categorySlug: 'fruits', price: 14.25, oldPrice: 19.00, unit: 'كيلو', rating: 4.5, ratingCount: 300, image: 'img/products/grapes.jpg', badge: '', stockLeft: 11, stockTotal: 45 }),
+    p({ slug: 'watermelon', nameAr: 'بطيخ أحمر حلو', nameEn: 'Sweet Red Watermelon', descriptionAr: 'بطيخ أحمر بارد غني بالسوائل، مثالي لأيام الصيف.', categorySlug: 'fruits', price: 11.00, oldPrice: 15.00, unit: 'حبة', rating: 4.4, ratingCount: 210, image: 'img/products/watermelon.jpg', badge: '', stockLeft: 7, stockTotal: 30 }),
+    p({ slug: 'dates', nameAr: 'تمر سكري القصيم فاخر', nameEn: 'Premium Qassim Sukkari Dates', descriptionAr: 'تمر سكري من القصيم، طري وحلو بشكل طبيعي، معبأ بعناية.', categorySlug: 'fruits', price: 22.00, oldPrice: 28.00, unit: 'كيلو', rating: 4.9, ratingCount: 1200, image: 'img/products/dates.jpg', badge: 'منتج بلدي', badgeTone: 'red', stockLeft: 15, stockTotal: 50, featured: true }),
+
+    p({ slug: 'tomatoes', nameAr: 'طماطم طازجة قطف اليوم', nameEn: 'Vine Tomatoes', descriptionAr: 'طماطم حمراء متوسطة الحجم، قطف اليوم من البيوت المحمية المحلية.', categorySlug: 'vegetables', price: 6.75, oldPrice: 9.00, unit: 'كيلو', rating: 4.6, ratingCount: 700, image: 'img/products/tomatoes.jpg', badge: 'طازج اليوم', badgeTone: 'green', stockLeft: 20, stockTotal: 60, featured: true }),
+    p({ slug: 'cucumbers', nameAr: 'خيار بلدي صغير', nameEn: 'Baby Cucumber', descriptionAr: 'خيار بلدي صغير مقرمش، مناسب للسلطات والأطباق الباردة.', categorySlug: 'vegetables', price: 5.50, oldPrice: 7.25, unit: 'كيلو', rating: 4.5, ratingCount: 480, image: 'img/products/cucumbers.jpg', badge: '', stockLeft: 16, stockTotal: 55 }),
+    p({ slug: 'potatoes', nameAr: 'بطاطس مخملية للقلي', nameEn: 'Smooth Frying Potatoes', descriptionAr: 'بطاطس بقشرة رقيقة وقوام مخملي، تحمرّ بسرعة بدون زيت كثير.', categorySlug: 'vegetables', price: 7.90, oldPrice: 10.50, unit: 'كيلو', rating: 4.7, ratingCount: 900, image: 'img/products/potatoes.jpg', badge: 'الأكثر مبيعاً', badgeTone: 'orange', stockLeft: 25, stockTotal: 90, featured: true }),
+    p({ slug: 'onions', nameAr: 'بصل أحمر هندي', nameEn: 'Red Onion', descriptionAr: 'بصل أحمر حاد الطعم قليلاً، أساس كل طبق ساخن.', categorySlug: 'vegetables', price: 4.25, oldPrice: 6.00, unit: 'كيلو', rating: 4.4, ratingCount: 560, image: 'img/products/onions.jpg', badge: '', stockLeft: 30, stockTotal: 80 }),
+    p({ slug: 'lettuce', nameAr: 'خس رومي أخضر', nameEn: 'Romaine Lettuce', descriptionAr: 'خس رومي بأوراق خضراء طويلة ومقرمشة، مغسول ومجهز.', categorySlug: 'vegetables', price: 3.75, oldPrice: 5.00, unit: 'حبة', rating: 4.5, ratingCount: 240, image: 'img/products/lettuce.jpg', badge: '', stockLeft: 12, stockTotal: 40 }),
+    p({ slug: 'carrots', nameAr: 'جزر طازج مقرمش', nameEn: 'Fresh Carrots', descriptionAr: 'جزر برتقالي حلو بنكهة ترابية خفيفة، مع أوراقه الطازجة.', categorySlug: 'vegetables', price: 4.90, oldPrice: 6.50, unit: 'كيلو', rating: 4.6, ratingCount: 330, image: 'img/products/carrots.jpg', badge: '', stockLeft: 19, stockTotal: 50 }),
+    p({ slug: 'capsicum', nameAr: 'فلفل ملون حلو', nameEn: 'Sweet Bell Peppers', descriptionAr: 'فلفل أحمر وأصفر وأخضر، حلو المذاق وغني بفيتامين سي.', categorySlug: 'vegetables', price: 8.25, oldPrice: 10.75, unit: 'كيلو', rating: 4.7, ratingCount: 390, image: 'img/products/capsicum.jpg', badge: 'جديد', badgeTone: 'green', stockLeft: 10, stockTotal: 40, featured: true }),
+
+    p({ slug: 'toast', nameAr: 'خبز توست أبيض طازج', nameEn: 'Fresh White Toast', descriptionAr: 'شرائح توست طازجة طرية، مخبوزة هذا الصباح في مخبز الفرع.', categorySlug: 'bakery', price: 6.00, oldPrice: 8.50, unit: 'رغيف', rating: 4.6, ratingCount: 640, image: 'img/products/toast.jpg', badge: '', stockLeft: 14, stockTotal: 45 }),
+    p({ slug: 'croissant', nameAr: 'كرواسون زبدة فرنسي', nameEn: 'French Butter Croissant', descriptionAr: 'كرواسون بطبقات هشة وزبدة فرنسية، يخبز ثلاث مرات يومياً.', categorySlug: 'bakery', price: 12.00, oldPrice: 15.00, unit: '٤ حبات', rating: 4.8, ratingCount: 520, image: 'img/products/croissant.jpg', badge: 'الأكثر مبيعاً', badgeTone: 'orange', stockLeft: 8, stockTotal: 36, featured: true }),
+    p({ slug: 'cake', nameAr: 'كيك شوكولاتة بلجيكي', nameEn: 'Belgian Chocolate Cake', descriptionAr: 'قطعة كيك شوكولاتة بلجيكية غنية مع كريمة ناعمة.', categorySlug: 'bakery', price: 45.00, oldPrice: 55.00, unit: 'كيكة', rating: 4.9, ratingCount: 310, image: 'img/products/cake.jpg', badge: '', stockLeft: 5, stockTotal: 20 }),
+    p({ slug: 'arabic-bread', nameAr: 'خبز عربي تنور', nameEn: 'Tannour Arabic Bread', descriptionAr: 'خبز عربي رقيق طازج من التنور، خمسة أرغفة في كيس ورقي.', categorySlug: 'bakery', price: 4.00, oldPrice: 5.50, unit: '٥ أرغفة', rating: 4.7, ratingCount: 980, image: 'img/products/arabic-bread.jpg', badge: 'طازج اليوم', badgeTone: 'green', stockLeft: 26, stockTotal: 70 }),
+
+    p({ slug: 'beef-steak', nameAr: 'أفضل قطع لحم بقري مشوي كيركاد', nameEn: 'Kirkland Grilled Beef Steak', descriptionAr: 'قطع لحم بقري مختارة بتقطيع السمك المتوسط، جاهزة للشوي.', categorySlug: 'meat', price: 24.00, oldPrice: 45.00, unit: 'كيلو', rating: 4.8, ratingCount: 1000, image: 'img/products/beef-steak.jpg', badge: 'الأكثر مبيعاً', badgeTone: 'orange', stockLeft: 7, stockTotal: 30, featured: true }),
+    p({ slug: 'chicken-breast', nameAr: 'صدور دجاج طازجة منزوعة العظم', nameEn: 'Fresh Boneless Chicken Breast', descriptionAr: 'صدور دجاج طازجة يومياً، منزوعة العظم والجلد ومقطعة جاهزة.', categorySlug: 'meat', price: 19.50, oldPrice: 26.00, unit: 'كيلو', rating: 4.7, ratingCount: 720, image: 'img/products/chicken-breast.jpg', badge: '', stockLeft: 13, stockTotal: 45, featured: true }),
+    p({ slug: 'lamb-chops', nameAr: 'ريش غنم طازجة', nameEn: 'Fresh Lamb Chops', descriptionAr: 'ريش غنم طازجة بتقطيع سميك، مثالية للشوي على الفحم.', categorySlug: 'meat', price: 38.00, oldPrice: 46.00, unit: 'كيلو', rating: 4.8, ratingCount: 410, image: 'img/products/lamb-chops.jpg', badge: '', stockLeft: 6, stockTotal: 24 }),
+    p({ slug: 'minced-beef', nameAr: 'لحم بقري مفروم طازج', nameEn: 'Fresh Minced Beef', descriptionAr: 'لحم بقري مفروم خشن، قليل الدهن ومناسب للكفتة والبرجر.', categorySlug: 'meat', price: 22.50, oldPrice: 29.00, unit: 'كيلو', rating: 4.6, ratingCount: 530, image: 'img/products/minced-beef.jpg', badge: '', stockLeft: 9, stockTotal: 35 }),
+
+    p({ slug: 'salmon', nameAr: 'سلمون نرويجي فيليه', nameEn: 'Norwegian Salmon Fillet', descriptionAr: 'فيليه سلمون نرويجي طازج بقطع متساوٍ، غني بأوميغا ٣.', categorySlug: 'fish', price: 34.00, oldPrice: 42.00, unit: 'كيلو', rating: 4.8, ratingCount: 460, image: 'img/products/salmon.jpg', badge: 'طازج من البحر', badgeTone: 'red', stockLeft: 8, stockTotal: 28, featured: true }),
+    p({ slug: 'hammour', nameAr: 'سمك هامور طازج', nameEn: 'Fresh Hammour Fish', descriptionAr: 'هامور طازج كامل، ينظف ويقطع حسب طلبك عند التوصيل.', categorySlug: 'fish', price: 28.50, oldPrice: 36.00, unit: 'كيلو', rating: 4.7, ratingCount: 290, image: 'img/products/hammour.jpg', badge: '', stockLeft: 5, stockTotal: 22 }),
+    p({ slug: 'shrimp', nameAr: 'روبيان جامبو طازج', nameEn: 'Fresh Jumbo Shrimp', descriptionAr: 'روبيان جامبو طازج على الثلج، بحجم كبير وقوام متماسك.', categorySlug: 'fish', price: 42.00, oldPrice: 52.00, unit: 'كيلو', rating: 4.9, ratingCount: 180, image: 'img/products/shrimp.jpg', badge: 'كمية محدودة', badgeTone: 'red', stockLeft: 4, stockTotal: 20, featured: true }),
+
+    p({ slug: 'orange-juice', nameAr: 'عصير برتقال طبيعي ١٠٠٪', nameEn: '100% Natural Orange Juice', descriptionAr: 'عصير برتقال طبيعي بدون سكر مضاف، معصور اليوم.', categorySlug: 'drinks', price: 7.50, oldPrice: 9.75, unit: '١ لتر', rating: 4.7, ratingCount: 610, image: 'img/products/orange-juice.jpg', badge: '', stockLeft: 17, stockTotal: 50 }),
+    p({ slug: 'laban', nameAr: 'لبن طازج كامل الدسم', nameEn: 'Fresh Full Fat Laban', descriptionAr: 'لبن طازج كامل الدسم ببرودة مثالية، من مزارع محلية.', categorySlug: 'drinks', price: 3.25, oldPrice: 4.50, unit: '١ لتر', rating: 4.6, ratingCount: 880, image: 'img/products/laban.jpg', badge: '', stockLeft: 24, stockTotal: 60 }),
+    p({ slug: 'sparkling-water', nameAr: 'مياه فوارة بنكهة الليمون', nameEn: 'Lemon Sparkling Water', descriptionAr: 'مياه فوارة بنكهة الليمون الطبيعي، بدون سكر أو سعرات.', categorySlug: 'drinks', price: 2.00, oldPrice: 3.00, unit: '٣٣٠ مل', rating: 4.5, ratingCount: 340, image: 'img/products/sparkling-water.jpg', badge: '', stockLeft: 40, stockTotal: 90 }),
+    p({ slug: 'mango-juice', nameAr: 'عصير مانجو استوائي', nameEn: 'Tropical Mango Juice', descriptionAr: 'عصير مانجو كثيف بنكهة استوائية، يقدم بارداً.', categorySlug: 'drinks', price: 8.00, oldPrice: 10.50, unit: '١ لتر', rating: 4.8, ratingCount: 400, image: 'img/products/mango-juice.jpg', badge: 'جديد', badgeTone: 'green', stockLeft: 12, stockTotal: 40 }),
+
+    p({ slug: 'mixed-nuts', nameAr: 'مكسرات مشكلة محمصة', nameEn: 'Roasted Mixed Nuts', descriptionAr: 'خلطة مكسرات محمصة: كاجو، لوز، فستق وبندق.', categorySlug: 'nuts', price: 32.00, oldPrice: 40.00, unit: '٥٠٠ غ', rating: 4.8, ratingCount: 350, image: 'img/products/mixed-nuts.jpg', badge: 'الأكثر مبيعاً', badgeTone: 'orange', stockLeft: 9, stockTotal: 30, featured: true }),
+    p({ slug: 'almonds', nameAr: 'لوز مقشر محمص', nameEn: 'Roasted Peeled Almonds', descriptionAr: 'لوز مقشر محمص بقليل من الملح، مقرمش وطازج.', categorySlug: 'nuts', price: 26.00, oldPrice: 33.00, unit: '٥٠٠ غ', rating: 4.7, ratingCount: 260, image: 'img/products/almonds.jpg', badge: '', stockLeft: 11, stockTotal: 35 }),
+
+    p({ slug: 'milk', nameAr: 'حليب طازج كامل الدسم', nameEn: 'Fresh Full Fat Milk', descriptionAr: 'حليب طازج كامل الدسم مبستر، من مزارع محلية معتمدة.', categorySlug: 'dairy', price: 5.50, oldPrice: 7.00, unit: '٢ لتر', rating: 4.7, ratingCount: 1500, image: 'img/products/milk.jpg', badge: '', stockLeft: 28, stockTotal: 80 }),
+    p({ slug: 'cheese', nameAr: 'جبن جودة مقطع', nameEn: 'Gouda Cheese Wedge', descriptionAr: 'جبن جودة بقوام كريمي ونكهة غنية، مقطع وجاهز للتقديم.', categorySlug: 'dairy', price: 14.00, oldPrice: 18.00, unit: '٤٠٠ غ', rating: 4.6, ratingCount: 420, image: 'img/products/cheese.jpg', badge: '', stockLeft: 10, stockTotal: 35 }),
+    p({ slug: 'eggs', nameAr: 'بيض مزارع طازج', nameEn: 'Fresh Farm Eggs', descriptionAr: 'بيض بني من مزارع محلية، معبأ في كرتون يحمي البيض.', categorySlug: 'dairy', price: 13.50, oldPrice: 16.00, unit: '٣٠ بيضة', rating: 4.8, ratingCount: 1100, image: 'img/products/eggs.jpg', badge: 'طازج اليوم', badgeTone: 'green', stockLeft: 16, stockTotal: 50, featured: true })
+  ];
+
+  const branches = [
+    { slug: 'olaya', nameAr: 'فرع العليا', city: 'الرياض', addressAr: 'طريق العليا العام، حي السليمانية، الرياض ١٢٢٤١', phone: '+966 11 465 8890', hours: '٧:٠٠ ص - ١٢:٠٠ م', deliveryMinutes: 30, image: 'img/branches/branch-2.jpg' },
+    { slug: 'malqa', nameAr: 'فرع الملقا', city: 'الرياض', addressAr: 'شارع أنس بن مالك، حي الملقا، الرياض ١٣٥٢١', phone: '+966 11 492 3310', hours: '٧:٠٠ ص - ١:٠٠ ص', deliveryMinutes: 35, image: 'img/branches/branch-3.jpg' },
+    { slug: 'corniche', nameAr: 'فرع الكورنيش', city: 'جدة', addressAr: 'كورنيش جدة، حي الشاطئ، جدة ٢٣٦١١', phone: '+966 12 606 4477', hours: '٨:٠٠ ص - ١٢:٠٠ م', deliveryMinutes: 45, image: 'img/branches/branch-1.jpg' }
+  ];
+
+  const offers = [
+    { slug: 'first-order', titleAr: 'خصم ٢٥٪ على أول طلب', subtitleAr: 'استخدم كود SALLATLY25 عند إتمام الطلب واستلم بقالتك اليوم', ctaAr: 'تسوق العرض', href: '#products', image: 'img/offers/offer-1.jpg', tone: 'green' },
+    { slug: 'weekly-box', titleAr: 'صندوق الخضار الأسبوعي', subtitleAr: 'خضار وفواكه مختارة تكفي أسبوعاً كاملاً لعائلة من أربعة', ctaAr: 'اعرف أكثر', href: '#products', image: 'img/offers/offer-2.jpg', tone: 'cream' }
+  ];
+
+  const reviews = [
+    { name: 'نورة العتيبي', city: 'الرياض', rating: 5, textAr: 'الخضار وصلت أطزج من السوق، والتوصيل في نص ساعة بالضبط.', dateAr: 'قبل ٣ أيام' },
+    { name: 'عبدالله الشهري', city: 'جدة', rating: 5, textAr: 'طلبت اللحوم والسمك، التغليف نظيف والتبريد ممتاز. صار طلبي الأسبوعي.', dateAr: 'قبل أسبوع' },
+    { name: 'ريم القحطاني', city: 'الرياض', rating: 4, textAr: 'الأسعار أفضل من التطبيقات الثانية، والفراولة كانت حلوة مرة.', dateAr: 'قبل ١٠ أيام' }
+  ];
+
+  const users = [
+    { id: 'usr_demo', name: 'عمر عبدالعزيز', email: 'omar@sallatly.sa', phone: '+966 55 214 8890', password: 'Sallatly123', role: 'customer' },
+    { id: 'usr_admin', name: 'إدارة سلّتي', email: 'admin@sallatly.sa', phone: '+966 11 465 8890', password: 'Admin1234', role: 'admin' }
+  ];
+
+  const site = {
+    nameEn: 'Sallatly',
+    nameAr: 'سلّتي',
+    taglineAr: 'بقالة طازجة إلى باب منزلك',
+    phone: '920 011 480',
+    whatsapp: '+966 55 214 8890',
+    email: 'care@sallatly.sa',
+    hours: 'يومياً من ٧ صباحاً حتى ١٢ منتصف الليل',
+    freeDeliveryOver: 99,
+    deliveryFee: 15,
+    currencyAr: 'ر.س',
+    currencyCode: 'SAR',
+    cities: ['الرياض', 'جدة', 'الدمام', 'مكة المكرمة', 'المدينة المنورة'],
+    stats: [
+      { value: '٤٠ دقيقة', labelAr: 'متوسط التوصيل' },
+      { value: '+١٨ ألف', labelAr: 'طلب مكتمل' },
+      { value: '٣ فروع', labelAr: 'في الرياض وجدة' },
+      { value: '٤.٨/٥', labelAr: 'تقييم العملاء' }
+    ],
+    nav: [
+      { labelAr: 'الرئيسية', href: '#top' },
+      { labelAr: 'تسوق حسب الفئات', href: '#categories' },
+      { labelAr: 'المنتجات', href: '#products' },
+      { labelAr: 'العروض', href: '#offers' },
+      { labelAr: 'الفروع', href: '#branches' },
+      { labelAr: 'تواصل معنا', href: '#contact' }
+    ]
+  };
+
+  const catalog = { site, categories, products, branches, offers, reviews, users };
+  if (typeof module !== 'undefined' && module.exports) module.exports = catalog;
+  root.SALLATLY_CATALOG = catalog;
+})(typeof window !== 'undefined' ? window : globalThis);

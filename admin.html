@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>لوحة الإدارة — سلّتي Sallatly</title>
+<meta name="robots" content="noindex" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="admin-body">
+
+<svg style="display:none" aria-hidden="true">
+  <symbol id="i-bag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8h12l1 12H5L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></symbol>
+  <symbol id="i-cash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+  <symbol id="i-truck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M2 7h11v9H2zM13 10h4l3 3v3h-7z"/><circle cx="6" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m4 12 5 5L20 6"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-leaf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M20 4C10 4 4 9 4 16c0 2 1 4 1 4s2-9 15-12"/><path d="M5 20c3-1 5-2 7-4"/></symbol>
+</svg>
+
+<!-- login -->
+<div id="loginScreen" class="admin-login">
+  <div class="modal-card">
+    <div style="text-align:center;margin-bottom:20px">
+      <div style="font-size:24px;font-weight:900;color:#0B3B2E">Salla<span style="color:#F2861E">tly</span></div>
+      <p style="font-size:12.5px;color:#6C7B73;font-weight:700;margin-top:4px">لوحة إدارة المتجر</p>
+    </div>
+    <div class="alert" id="loginAlert"></div>
+    <form id="adminLoginForm">
+      <div class="field"><label for="aEmail">البريد الإلكتروني</label><input id="aEmail" type="email" required placeholder="admin@sallatly.sa" /></div>
+      <div class="field"><label for="aPass">كلمة المرور</label><input id="aPass" type="password" required placeholder="••••••••" /></div>
+      <button class="btn btn-green btn-block" type="submit">دخول لوحة الإدارة</button>
+    </form>
+    <div class="demo-hint">حساب الإدارة التجريبي: <b>admin@sallatly.sa</b> / <b>Admin1234</b><br /><button type="button" id="fillAdmin">تعبئة تلقائية</button></div>
+    <p style="text-align:center;margin-top:14px;font-size:11.5px;color:#6C7B73;font-weight:700"><a href="index.html" style="color:#135A42">← العودة إلى المتجر</a></p>
+  </div>
+</div>
+
+<!-- dashboard -->
+<div id="dashboard" hidden>
+  <div class="admin-top">
+    <div class="container">
+      <div style="display:flex;align-items:center;gap:14px">
+        <span class="brand-name">Salla<span>tly</span></span>
+        <span class="badge-soft" style="background:rgba(255,255,255,.12);color:#CFE3D6">لوحة الإدارة</span>
+      </div>
+      <div class="admin-user">
+        <span id="adminName">—</span>
+        <a href="index.html" style="background:rgba(255,255,255,.12);padding:7px 14px;border-radius:999px;font-size:12px">المتجر</a>
+        <button id="logoutBtn" type="button">خروج</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="container admin-main">
+    <div class="stat-grid" id="statGrid"></div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h3>الطلبات</h3>
+        <div style="display:flex;gap:10px;align-items:center">
+          <span class="hint" id="ordersHint"></span>
+          <button class="btn btn-sm" id="refreshBtn" type="button" style="background:var(--cream-2)">تحديث</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>رقم الطلب</th><th>العميل</th><th>المدينة</th><th>المنتجات</th><th>الإجمالي</th><th>الدفع</th><th>التاريخ</th><th>الحالة</th></tr></thead>
+          <tbody id="ordersBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h3>الرسائل</h3>
+        <span class="hint" id="messagesHint"></span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>الاسم</th><th>الجوال</th><th>الموضوع</th><th>الرسالة</th><th>التاريخ</th><th></th></tr></thead>
+          <tbody id="messagesBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <p style="font-size:11.5px;color:#6C7B73;font-weight:700;text-align:center">
+      الطلبات والرسائل تُحفظ في هذا المتصفح (localStorage) لأن النسخة المنشورة تعمل بدون خادم.
+      <button id="resetBtn" type="button" style="color:#A3151F;text-decoration:underline;font-weight:800">إعادة تعيين بيانات العرض</button>
+    </p>
+  </div>
+</div>
+
+<script src="data/catalog.js"></script>
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>
