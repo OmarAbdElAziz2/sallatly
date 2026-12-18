@@ -1,9 +1,10 @@
 /* Sallatly data layer.
    One interface, two backends:
-   - window.SALLATLY_API_BASE set  -> talks to the Express API in server/
-   - not set (GitHub Pages demo)   -> reads the seeded catalog and persists
-                                      orders, messages and sessions in localStorage
-   Both paths return promises, so the storefront code never changes. */
+   - window.API_BASE set  -> talks to the Express API in server/
+   - not set (GitHub Pages demo) -> reads a local content store seeded from
+                                    data/catalog.js and keeps everything the
+                                    admin edits in localStorage
+   Both paths return promises, so the storefront and the admin never change. */
 (function () {
   const C = window.SALLATLY_CATALOG;
   const BASE = (window.API_BASE || "").replace(/\/$/, "");
@@ -16,7 +17,10 @@
     cart: "sallatly:cart",
     favorites: "sallatly:favorites",
     seeded: "sallatly:seeded",
+    content: "sallatly:content",
   };
+  const CONTENT_VERSION = 2;
+  const COLLECTIONS = ["categories", "products", "branches", "offers", "reviews"];
 
   const read = (key, fallback) => {
     try {
@@ -51,7 +55,7 @@
     return data;
   }
 
-  /* Remote first when an API base is configured, seeded module otherwise.
+  /* Remote first when an API base is configured, local store otherwise.
      Any network failure falls back so the demo link is never broken. */
   async function call(path, options, fallback) {
     if (!BASE) return fallback();
@@ -59,18 +63,108 @@
       return await request(path, options);
     } catch (err) {
       console.warn(
-        "[sallatly] API unavailable, using seeded catalog:",
+        "[sallatly] API unavailable, using the local content store:",
         err.message,
       );
       return fallback();
     }
   }
 
-  /* ---------- local helpers (demo backend) ---------- */
+  /* ---------- local content store (demo backend) ---------- */
+
+  function seedContent() {
+    return {
+      v: CONTENT_VERSION,
+      site: clone(C.site),
+      categories: clone(C.categories),
+      products: clone(C.products),
+      branches: clone(C.branches),
+      offers: clone(C.offers),
+      reviews: clone(C.reviews),
+    };
+  }
+
+  function content() {
+    const stored = read(K.content, null);
+    if (stored && stored.v === CONTENT_VERSION) return stored;
+    const fresh = seedContent();
+    write(K.content, fresh);
+    return fresh;
+  }
+
+  function saveContent(next) {
+    write(K.content, next);
+    return next;
+  }
+
+  function newSlug(prefix, source, list) {
+    const base =
+      String(source || "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "")
+        .slice(0, 32) || prefix + "-" + Date.now().toString(36);
+    let slug = base;
+    let n = 2;
+    while (list.some((item) => item.slug === slug)) slug = base + "-" + n++;
+    return slug;
+  }
+
+  function localUpsert(collection, payload) {
+    const store = content();
+    const list = store[collection];
+    const item = Object.assign({}, payload);
+    if (item.slug) {
+      const at = list.findIndex((x) => x.slug === item.slug);
+      if (at >= 0) {
+        list[at] = Object.assign({}, list[at], item);
+        saveContent(store);
+        return list[at];
+      }
+    }
+    item.slug = newSlug(collection.slice(0, 3), item.nameEn || item.titleAr || item.name, list);
+    list.unshift(item);
+    saveContent(store);
+    return item;
+  }
+
+  function localRemove(collection, slug) {
+    const store = content();
+    const before = store[collection].length;
+    store[collection] = store[collection].filter((x) => x.slug !== slug);
+    saveContent(store);
+    if (collection === "products") {
+      write(K.cart, read(K.cart, []).filter((i) => i.slug !== slug));
+      write(K.favorites, read(K.favorites, []).filter((s) => s !== slug));
+    }
+    if (collection === "categories") {
+      store.products.forEach((p) => {
+        if (p.categorySlug === slug) p.categorySlug = "";
+      });
+      saveContent(store);
+    }
+    return { removed: before !== store[collection].length, slug };
+  }
+
+  /* ---------- local helpers ---------- */
+
+  const discount = (p) =>
+    p.oldPrice && p.oldPrice > p.price
+      ? Math.round(((p.oldPrice - p.price) / p.oldPrice) * 100)
+      : 0;
+
+  function decorate(p) {
+    return Object.assign({}, p, {
+      discountPercent: discount(p),
+      stockPercent: p.stockTotal
+        ? Math.round((p.stockLeft / p.stockTotal) * 100)
+        : 0,
+    });
+  }
 
   function localProducts(query) {
     const q = query || {};
-    let list = C.products.slice();
+    let list = content().products.slice();
     if (q.category && q.category !== "all")
       list = list.filter((p) => p.categorySlug === q.category);
     if (q.limited) list = list.filter((p) => p.limited);
@@ -79,9 +173,9 @@
       const needle = q.q.trim().toLowerCase();
       list = list.filter(
         (p) =>
-          p.nameAr.toLowerCase().includes(needle) ||
-          p.nameEn.toLowerCase().includes(needle) ||
-          p.descriptionAr.toLowerCase().includes(needle),
+          String(p.nameAr || "").toLowerCase().includes(needle) ||
+          String(p.nameEn || "").toLowerCase().includes(needle) ||
+          String(p.descriptionAr || "").toLowerCase().includes(needle),
       );
     }
     const sorts = {
@@ -97,20 +191,6 @@
     );
     if (q.limit) list = list.slice(0, q.limit);
     return list.map(decorate);
-  }
-
-  const discount = (p) =>
-    p.oldPrice && p.oldPrice > p.price
-      ? Math.round(((p.oldPrice - p.price) / p.oldPrice) * 100)
-      : 0;
-
-  function decorate(p) {
-    return Object.assign({}, p, {
-      discountPercent: discount(p),
-      stockPercent: p.stockTotal
-        ? Math.round((p.stockLeft / p.stockTotal) * 100)
-        : 0,
-    });
   }
 
   function nextOrderNumber(orders) {
@@ -148,10 +228,11 @@
     const subtotal =
       Math.round(lines.reduce((sum, l) => sum + l.price * l.qty, 0) * 100) /
       100;
+    const site = content().site;
     const deliveryFee =
-      subtotal >= C.site.freeDeliveryOver || subtotal === 0
+      subtotal >= site.freeDeliveryOver || subtotal === 0
         ? 0
-        : C.site.deliveryFee;
+        : site.deliveryFee;
     return {
       lines,
       subtotal,
@@ -182,7 +263,7 @@
           phone: "+966 55 812 4471",
           email: "noura@example.com",
           city: "الرياض",
-          address: "حي الملقا، شارع أنس بن مالك، مبنى ١٢",
+          address: "حي الملقا، شارع أنس بن مالك، مبنى 12",
           branchSlug: "malqa",
           notes: "اترك الطلب عند الباب",
         },
@@ -201,7 +282,7 @@
           phone: "+966 50 337 9912",
           email: "abdullah@example.com",
           city: "جدة",
-          address: "كورنيش جدة، برج الشاطئ، الدور ٨",
+          address: "كورنيش جدة، برج الشاطئ، الدور 8",
           branchSlug: "corniche",
           notes: "",
         },
@@ -215,8 +296,9 @@
         minutesAgo: 42,
       },
     ];
+    const products = content().products;
     const orders = demo.map((d, i) => {
-      const priced = priceOrder(d.items, C.products);
+      const priced = priceOrder(d.items, products);
       return {
         id: "seed_order_" + i,
         orderNumber:
@@ -245,7 +327,7 @@
         phone: "+966 53 220 1188",
         email: "sara@example.com",
         subject: "طلب بالجملة",
-        body: "أحتاج عرض سعر لصندوق خضار أسبوعي لعدد ٦ موظفين في المكتب.",
+        body: "أحتاج عرض سعر لصندوق خضار أسبوعي لعدد 6 موظفين في المكتب.",
         handled: false,
         createdAt: new Date(now - 3600000).toISOString(),
       },
@@ -259,20 +341,23 @@
 
   const api = {
     isRemote: Boolean(BASE),
+    collections: COLLECTIONS,
 
     getSite() {
-      return call("/site", null, () => wait().then(() => clone(C.site)));
+      return call("/site", null, () => wait().then(() => clone(content().site)));
     },
     listCategories() {
       return call("/categories", null, () =>
-        wait().then(() =>
-          C.categories.map((c) =>
+        wait().then(() => {
+          const store = content();
+          return store.categories.map((c) =>
             Object.assign({}, c, {
-              productCount: C.products.filter((p) => p.categorySlug === c.slug)
-                .length,
+              productCount: store.products.filter(
+                (p) => p.categorySlug === c.slug,
+              ).length,
             }),
-          ),
-        ),
+          );
+        }),
       );
     },
     listProducts(query) {
@@ -284,7 +369,7 @@
     getProduct(slug) {
       return call("/products/" + slug, null, () =>
         wait().then(() => {
-          const found = C.products.find((p) => p.slug === slug);
+          const found = content().products.find((p) => p.slug === slug);
           if (!found) throw new Error("not_found");
           return decorate(found);
         }),
@@ -292,17 +377,17 @@
     },
     listBranches() {
       return call("/branches", null, () =>
-        wait().then(() => clone(C.branches)),
+        wait().then(() => clone(content().branches)),
       ).then((r) => (Array.isArray(r) ? r : r.branches));
     },
     listOffers() {
       return call("/offers", null, () =>
-        wait().then(() => clone(C.offers)),
+        wait().then(() => clone(content().offers)),
       ).then((r) => (Array.isArray(r) ? r : r.offers));
     },
     listReviews() {
       return call("/reviews", null, () =>
-        wait().then(() => clone(C.reviews)),
+        wait().then(() => clone(content().reviews)),
       ).then((r) => (Array.isArray(r) ? r : r.reviews));
     },
 
@@ -350,7 +435,7 @@
       seedDemoData();
       await wait(420);
       const localCreate = async () => {
-        const priced = priceOrder(payload.items, C.products);
+        const priced = priceOrder(payload.items, content().products);
         const orders = read(K.orders, []);
         const session = read(K.session, null);
         const order = {
@@ -381,12 +466,13 @@
         await wait();
         const session = read(K.session, null);
         const orders = read(K.orders, []);
-        const last9 = (v) => String(v || '').replace(/\D/g, '').slice(-9);
+        const last9 = (v) => String(v || "").replace(/\D/g, "").slice(-9);
         return orders.filter(
           (o) =>
             o.userEmail === session.user.email ||
             o.customer.email === session.user.email ||
-            (last9(o.customer.phone) && last9(o.customer.phone) === last9(session.user.phone)),
+            (last9(o.customer.phone) &&
+              last9(o.customer.phone) === last9(session.user.phone)),
         );
       };
       return call("/orders/mine", null, localMine).then((r) =>
@@ -425,6 +511,7 @@
         await wait();
         const orders = read(K.orders, []);
         const messages = read(K.messages, []);
+        const store = content();
         const revenue = orders
           .filter((o) => o.status !== "canceled")
           .reduce((s, o) => s + o.total, 0);
@@ -434,8 +521,11 @@
           revenue: Math.round(revenue * 100) / 100,
           messages: messages.length,
           unreadMessages: messages.filter((m) => !m.handled).length,
-          products: C.products.length,
-          branches: C.branches.length,
+          products: store.products.length,
+          categories: store.categories.length,
+          branches: store.branches.length,
+          reviews: store.reviews.length,
+          offers: store.offers.length,
         });
         return call("/admin/summary", null, localSummary);
       },
@@ -490,10 +580,72 @@
           local,
         );
       },
+
+      /* every editable collection, for the dashboard */
+      async listContent() {
+        const local = async () => {
+          await wait();
+          const store = content();
+          return {
+            site: clone(store.site),
+            categories: clone(store.categories),
+            products: clone(store.products),
+            branches: clone(store.branches),
+            offers: clone(store.offers),
+            reviews: clone(store.reviews),
+          };
+        };
+        return call("/admin/content", null, local);
+      },
+      async saveItem(collection, payload) {
+        if (!COLLECTIONS.includes(collection))
+          throw new Error("unknown_collection");
+        const local = async () => {
+          await wait(160);
+          const item = localUpsert(collection, payload);
+          return { item };
+        };
+        return call(
+          "/admin/" + collection,
+          { method: payload.slug ? "PATCH" : "POST", body: payload },
+          local,
+        ).then((r) => (r && r.item ? r.item : r));
+      },
+      async removeItem(collection, slug) {
+        if (!COLLECTIONS.includes(collection))
+          throw new Error("unknown_collection");
+        const local = async () => {
+          await wait(140);
+          return localRemove(collection, slug);
+        };
+        return call(
+          "/admin/" + collection + "/" + encodeURIComponent(slug),
+          { method: "DELETE" },
+          local,
+        );
+      },
+      async saveSite(patch) {
+        const local = async () => {
+          await wait(140);
+          const store = content();
+          store.site = Object.assign({}, store.site, patch);
+          saveContent(store);
+          return { site: store.site };
+        };
+        return call(
+          "/admin/site",
+          { method: "PATCH", body: patch },
+          local,
+        ).then((r) => (r && r.site ? r.site : r));
+      },
+
       async reset() {
         localStorage.removeItem(K.orders);
         localStorage.removeItem(K.messages);
         localStorage.removeItem(K.seeded);
+        localStorage.removeItem(K.content);
+        localStorage.removeItem(K.cart);
+        localStorage.removeItem(K.favorites);
         seedDemoData();
         return { ok: true };
       },
@@ -547,6 +699,13 @@
         write(K.favorites, next);
         return next;
       },
+    },
+
+    /* fired when another tab (the admin) rewrites the content store */
+    onContentChange(handler) {
+      window.addEventListener("storage", (e) => {
+        if (e.key === K.content) handler();
+      });
     },
 
     catalog: C,

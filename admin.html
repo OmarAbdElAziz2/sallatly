@@ -7,6 +7,7 @@
 <meta name="robots" content="noindex" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml" />
 <link rel="stylesheet" href="css/style.css" />
 </head>
 <body class="admin-body">
@@ -19,6 +20,7 @@
   <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m4 12 5 5L20 6"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></symbol>
   <symbol id="i-leaf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M20 4C10 4 4 9 4 16c0 2 1 4 1 4s2-9 15-12"/><path d="M5 20c3-1 5-2 7-4"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24" fill="currentColor"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3Z"/></symbol>
 </svg>
 
 <!-- login -->
@@ -30,11 +32,11 @@
     </div>
     <div class="alert" id="loginAlert"></div>
     <form id="adminLoginForm">
-      <div class="field"><label for="aEmail">البريد الإلكتروني</label><input id="aEmail" type="email" required placeholder="admin@sallatly.sa" /></div>
-      <div class="field"><label for="aPass">كلمة المرور</label><input id="aPass" type="password" required placeholder="••••••••" /></div>
+      <div class="field"><label for="aEmail">البريد الإلكتروني</label><input id="aEmail" type="email" required placeholder="admin@sallatly.sa" dir="ltr" /></div>
+      <div class="field"><label for="aPass">كلمة المرور</label><input id="aPass" type="password" required placeholder="••••••••" dir="ltr" /></div>
       <button class="btn btn-green btn-block" type="submit">دخول لوحة الإدارة</button>
     </form>
-    <div class="demo-hint">حساب الإدارة التجريبي: <b>admin@sallatly.sa</b> / <b>Admin1234</b><br /><button type="button" id="fillAdmin">تعبئة تلقائية</button></div>
+    <div class="demo-hint">حساب الإدارة التجريبي: <b class="num">admin@sallatly.sa</b> / <b class="num">Admin1234</b><br /><button type="button" id="fillAdmin">تعبئة تلقائية</button></div>
     <p style="text-align:center;margin-top:14px;font-size:11.5px;color:#6C7B73;font-weight:700"><a href="index.html" style="color:#135A42">← العودة إلى المتجر</a></p>
   </div>
 </div>
@@ -58,41 +60,71 @@
   <div class="container admin-main">
     <div class="stat-grid" id="statGrid"></div>
 
-    <div class="panel">
-      <div class="panel-head">
-        <h3>الطلبات</h3>
-        <div style="display:flex;gap:10px;align-items:center">
-          <span class="hint" id="ordersHint"></span>
-          <button class="btn btn-sm" id="refreshBtn" type="button" style="background:var(--cream-2)">تحديث</button>
-        </div>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>رقم الطلب</th><th>العميل</th><th>المدينة</th><th>المنتجات</th><th>الإجمالي</th><th>الدفع</th><th>التاريخ</th><th>الحالة</th></tr></thead>
-          <tbody id="ordersBody"></tbody>
-        </table>
-      </div>
+    <div class="admin-tabs" id="adminTabs" role="tablist">
+      <button type="button" data-tab="orders" class="on">الطلبات</button>
+      <button type="button" data-tab="products">المنتجات</button>
+      <button type="button" data-tab="categories">الفئات</button>
+      <button type="button" data-tab="branches">الفروع</button>
+      <button type="button" data-tab="offers">العروض</button>
+      <button type="button" data-tab="reviews">آراء العملاء</button>
+      <button type="button" data-tab="messages">الرسائل</button>
+      <button type="button" data-tab="settings">إعدادات المتجر</button>
     </div>
 
-    <div class="panel">
+    <div class="panel" id="tabPanel">
       <div class="panel-head">
-        <h3>الرسائل</h3>
-        <span class="hint" id="messagesHint"></span>
+        <h3 id="tabTitle">الطلبات</h3>
+        <div style="display:flex;gap:10px;align-items:center">
+          <span class="hint" id="tabHint"></span>
+          <button class="btn btn-sm" id="refreshBtn" type="button" style="background:var(--cream-2)">تحديث</button>
+          <button class="btn btn-sm btn-primary" id="newItemBtn" type="button" hidden>إضافة جديد</button>
+        </div>
       </div>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>الاسم</th><th>الجوال</th><th>الموضوع</th><th>الرسالة</th><th>التاريخ</th><th></th></tr></thead>
-          <tbody id="messagesBody"></tbody>
-        </table>
-      </div>
+      <div id="tabBody"></div>
     </div>
 
     <p style="font-size:11.5px;color:#6C7B73;font-weight:700;text-align:center">
-      الطلبات والرسائل تُحفظ في هذا المتصفح (localStorage) لأن النسخة المنشورة تعمل بدون خادم.
+      كل ما تعدّله هنا يُحفظ ويظهر في المتجر مباشرة، والطلبات والرسائل محفوظة في هذا المتصفح لأن النسخة المنشورة تعمل بدون خادم.
       <button id="resetBtn" type="button" style="color:#A3151F;text-decoration:underline;font-weight:800">إعادة تعيين بيانات العرض</button>
     </p>
   </div>
+
+  <footer class="admin-foot">
+    <span class="credit">تصميم وتطوير <a href="https://github.com/OmarAbdElAziz2" target="_blank" rel="noopener">Omar Abdelaziz</a></span>
+  </footer>
 </div>
+
+<!-- form modal -->
+<div class="admin-modal" id="formModal" hidden>
+  <div class="admin-modal-card">
+    <div class="admin-modal-head">
+      <h3 id="formTitle">إضافة</h3>
+      <button type="button" class="admin-x" id="formClose" aria-label="إغلاق">✕</button>
+    </div>
+    <form id="itemForm" novalidate>
+      <div class="form-grid" id="formFields"></div>
+      <div class="alert" id="formAlert"></div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-green" id="saveItem">حفظ</button>
+        <button type="button" class="btn" id="formCancel" style="background:var(--cream-2)">إلغاء</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- delete confirmation -->
+<div class="admin-modal" id="confirmModal" hidden>
+  <div class="admin-modal-card small">
+    <h3 style="font-size:16px;margin-bottom:10px">تأكيد الحذف</h3>
+    <p id="confirmText" style="font-size:13px;line-height:1.9;color:#33463D;font-weight:600"></p>
+    <div class="form-actions">
+      <button type="button" class="btn btn-danger" id="confirmDeleteBtn">تأكيد الحذف</button>
+      <button type="button" class="btn" id="confirmCancel" style="background:var(--cream-2)">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<div class="admin-toast" id="adminToast" hidden></div>
 
 <script src="data/catalog.js"></script>
 <script src="js/config.js"></script>

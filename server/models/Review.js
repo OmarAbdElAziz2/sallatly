@@ -7,6 +7,7 @@ const reviewSchema = new mongoose.Schema(
     rating: { type: Number, default: 5, min: 1, max: 5 },
     textAr: { type: String, required: true },
     dateAr: { type: String, default: '' },
+    avatar: { type: String, default: '' },
     order: { type: Number, default: 0 }
   },
   { timestamps: true }

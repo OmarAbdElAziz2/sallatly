@@ -17,8 +17,19 @@
           "'": "&#39;",
         })[c],
     );
-  const money = (n) => "SAR " + Number(n).toFixed(2);
+  /* riyals after the amount, Western digits: the convention on Saudi retail sites */
+  const money = (n) => Number(n).toFixed(2) + " ر.س";
   const num = (n) => new Intl.NumberFormat("en-US").format(n);
+  /* keep Latin words, codes and numbers from flipping an Arabic sentence */
+  const bidi = (s) =>
+    esc(s).replace(/[A-Za-z][A-Za-z0-9._%-]*/g, "<bdi>$&</bdi>");
+  const dateAr = (iso) =>
+    new Date(iso).toLocaleDateString("ar-SA-u-nu-latn", {
+      calendar: "gregory",
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+    });
   const ic = (name, cls) =>
     `<svg class="${cls || ""}"><use href="#i-${name}"/></svg>`;
 
@@ -42,7 +53,19 @@
     state.cart = api.cart.read();
     paintCartCount();
     paintFavoritesCount();
+    await loadData();
+    renderAll();
+    wireEvents();
+    renderAccount();
+    /* the admin panel edits the same content store from another tab */
+    api.onContentChange(async () => {
+      await loadData();
+      renderAll();
+      toast("تم تحديث بيانات المتجر");
+    });
+  }
 
+  async function loadData() {
     const [site, categories, products, branches, offers, reviews] =
       await Promise.all([
         api.getSite(),
@@ -54,21 +77,20 @@
       ]);
     state.site = site;
     state.categories = categories;
-    state.products = products;
     state.allProducts = products;
     state.branches = branches;
     state.offers = offers;
     state.reviews = reviews;
+  }
 
+  function renderAll() {
     renderChrome();
     renderCategories();
-    renderProducts();
+    applyFilter();
     renderOffers();
     renderBranches();
     renderReviews();
     renderFooterCats();
-    wireEvents();
-    renderAccount();
   }
 
   function renderChrome() {
@@ -88,6 +110,10 @@
           `<a href="${n.href}" class="${i === 0 ? "active" : ""}">${esc(n.labelAr)}</a>`,
       )
       .join("");
+    const promo = $("#promoFree");
+    if (promo) promo.textContent = s.freeDeliveryOver;
+    const branchCount = $("#topBranches");
+    if (branchCount) branchCount.textContent = state.branches.length;
     const citySelect = $("#citySelect");
     if (citySelect)
       citySelect.innerHTML = s.cities
@@ -122,7 +148,7 @@
         </div>
         <div class="card-body">
           <h3 class="card-title" data-open="${esc(p.slug)}">${esc(p.nameAr)}</h3>
-          <p class="card-desc">${esc(p.nameEn)}</p>
+          <p class="card-desc" dir="ltr">${esc(p.nameEn)}</p>
           <div class="rating">${ic("star")} <b>${p.rating}</b> <span>(${num(p.ratingCount)})</span> · ${esc(p.unit)}</div>
           <div class="price-row">
             <div class="price">
@@ -155,11 +181,11 @@
         (o) => `
       <div class="offer ${o.tone === "cream" ? "cream" : "green"}">
         <div class="offer-copy">
-          <h3>${esc(o.titleAr)}</h3>
-          <p>${esc(o.subtitleAr)}</p>
+          <h3>${bidi(o.titleAr)}</h3>
+          <p>${bidi(o.subtitleAr)}</p>
           <a class="btn ${o.tone === "cream" ? "" : "btn-primary"}" href="${o.href}">${esc(o.ctaAr)}</a>
         </div>
-        <img src="${o.image}" alt="${esc(o.titleAr)}" loading="lazy" />
+        <img src="${o.image}" alt="${esc(o.titleAr)}" />
       </div>`,
       )
       .join("");
@@ -170,12 +196,12 @@
       .map(
         (b) => `
       <article class="branch">
-        <div class="branch-img"><img src="${b.image}" alt="${esc(b.nameAr)}" loading="lazy" /></div>
+        <div class="branch-img"><img src="${b.image}" alt="${esc(b.nameAr)}" /></div>
         <div class="branch-body">
           <div class="branch-head"><h3>${esc(b.nameAr)}</h3><span class="branch-city">${esc(b.city)}</span></div>
           <p>${esc(b.addressAr)}</p>
           <div class="branch-meta">
-            <span>${ic("phone")} ${esc(b.phone)}</span>
+            <span>${ic("phone")} <span class="num">${esc(b.phone)}</span></span>
             <span>${ic("clock")} ${esc(b.hours)}</span>
             <span>${ic("truck")} ${b.deliveryMinutes} دقيقة</span>
           </div>
@@ -193,7 +219,7 @@
         <div class="stars">${Array.from({ length: 5 }, (_, i) => `<svg style="opacity:${i < r.rating ? 1 : 0.25}"><use href="#i-star"/></svg>`).join("")}</div>
         <p>${esc(r.textAr)}</p>
         <div class="review-who">
-          <span class="avatar">${esc(r.name.charAt(0))}</span>
+          <img class="avatar-photo" src="${esc(r.avatar || 'img/reviews/review-1.jpg')}" alt="${esc(r.name)}" width="38" height="38" />
           <span><strong>${esc(r.name)}</strong><small>${esc(r.city)} · ${esc(r.dateAr)}</small></span>
         </div>
       </article>`,
@@ -343,12 +369,18 @@
       state.cart = [];
       api.cart.clear();
       paintCartCount();
+      const branch =
+        state.branches.find((b) => b.slug === order.customer.branchSlug) ||
+        state.branches[0] ||
+        {};
+      const branchName = branch.nameAr || "أقرب فرع";
+      const branchMinutes = branch.deliveryMinutes || 30;
       $("#drawerTitle").textContent = "تم الطلب";
       $("#drawerBody").innerHTML = `
         <div class="success">
           <div class="tick">${ic("check")}</div>
           <h3>تم استلام طلبك بنجاح</h3>
-          <p>سنبدأ بتجهيز طلبك من ${esc(order.customer.branchSlug ? (state.branches.find((b) => b.slug === order.customer.branchSlug) || {}).nameAr || "أقرب فرع" : "أقرب فرع")} ويصلك خلال ٣٠ دقيقة.</p>
+          <p>سنبدأ بتجهيز طلبك من ${esc(branchName)} ويصلك خلال ${branchMinutes} دقيقة.</p>
           <span class="order-no">${esc(order.orderNumber)}</span>
           <p style="margin-top:10px">الإجمالي ${money(order.total)} · ${order.paymentMethod === "card" ? "بطاقة مدى" : "الدفع عند الاستلام"}</p>
           <p style="margin-top:6px;font-size:11.5px">رقم الطلب محفوظ في لوحة الإدارة ويمكن تتبعه من هناك.</p>
@@ -377,7 +409,7 @@
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
           <div>
             <h3>${esc(p.nameAr)}</h3>
-            <div class="pm-en">${esc(p.nameEn)}</div>
+            <div class="pm-en" dir="ltr">${esc(p.nameEn)}</div>
           </div>
           <button class="modal-close" data-close="productModal" type="button">${ic("close")}</button>
         </div>
@@ -485,7 +517,7 @@
           ? orders
               .map(
                 (o) =>
-                  `<div class="cart-line"><div class="info"><h4>${esc(o.orderNumber)}</h4><span class="unit">${new Date(o.createdAt).toLocaleDateString("ar-SA")} · ${money(o.total)}</span></div><span class="status ${o.status}">${statusAr(o.status)}</span></div>`,
+                  `<div class="cart-line"><div class="info"><h4>${esc(o.orderNumber)}</h4><span class="unit">${dateAr(o.createdAt)} · ${money(o.total)}</span></div><span class="status ${o.status}">${statusAr(o.status)}</span></div>`,
               )
               .join("")
           : `<p style="font-size:12.5px;color:var(--muted);font-weight:600">لا توجد طلبات بعد.</p>`

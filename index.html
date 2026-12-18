@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml" />
 <link rel="stylesheet" href="css/style.css" />
 <link rel="icon" href="img/hero/hero-man.jpg" />
 </head>
@@ -45,11 +46,11 @@
 <!-- top bar -->
 <div class="topbar">
   <div class="container">
-    <div class="topbar-promo"><span class="dot"></span> توصيل مجاني للطلبات فوق ٩٩ ر.س داخل الرياض وجدة — اطلب قبل ١٠ مساءً</div>
+    <div class="topbar-promo"><span class="dot"></span> توصيل مجاني للطلبات فوق <span id="promoFree">99</span> ر.س داخل الرياض وجدة — اطلب قبل 10 مساءً</div>
     <div class="topbar-links">
-      <a href="#contact"><svg><use href="#i-phone"/></svg> <span id="topPhone">920 011 480</span></a>
-      <a href="#contact"><svg><use href="#i-mail"/></svg> <span id="topEmail">care@sallatly.sa</span></a>
-      <a href="#branches"><svg><use href="#i-pin"/></svg> ٣ فروع</a>
+      <a href="#contact"><svg><use href="#i-phone"/></svg> <span id="topPhone" class="num">920 011 480</span></a>
+      <a href="#contact"><svg><use href="#i-mail"/></svg> <span id="topEmail" class="num">care@sallatly.sa</span></a>
+      <a href="#branches"><svg><use href="#i-pin"/></svg> <span id="topBranches">3</span> فروع</a>
     </div>
   </div>
 </div>
@@ -110,7 +111,7 @@
   <div class="container nav-inner">
     <div class="nav-links" id="navLinks"></div>
     <div class="nav-aside">
-      <span class="pill"><svg><use href="#i-truck"/></svg> توصيل خلال ٣٠ دقيقة</span>
+      <span class="pill"><svg><use href="#i-truck"/></svg> توصيل خلال 30 دقيقة</span>
       <span id="navCity">الرياض</span>
     </div>
   </div>
@@ -134,7 +135,7 @@
           <div class="hero-photo"><img src="img/hero/hero-man.jpg" alt="رجل يحمل سلة مليئة بالخضروات الطازجة" /></div>
           <div class="hero-badge">
             <span class="ico"><svg><use href="#i-truck"/></svg></span>
-            <span><strong>توصيل في ٣٠ دقيقة</strong><span>من أقرب فرع لك</span></span>
+            <span><strong>توصيل في 30 دقيقة</strong><span>من أقرب فرع لك</span></span>
           </div>
         </div>
       </div>
@@ -195,7 +196,7 @@
       <div class="trust-grid">
         <div class="trust-item">
           <span class="trust-ico"><svg><use href="#i-truck"/></svg></span>
-          <span><strong>توصيل في نفس اليوم</strong><span>اطلب قبل ١٠ مساءً ويوصلك اليوم</span></span>
+          <span><strong>توصيل في نفس اليوم</strong><span>اطلب قبل 10 مساءً ويوصلك اليوم</span></span>
         </div>
         <div class="trust-item">
           <span class="trust-ico"><svg><use href="#i-leaf"/></svg></span>
@@ -244,10 +245,10 @@
         <div class="contact-info">
           <h3>نحن هنا لخدمتك</h3>
           <p>لديك استفسار عن طلب، أو ترغب في طلب بالجملة لمكتبك؟ اترك رسالتك وسيتواصل معك فريق خدمة العملاء خلال ساعات العمل.</p>
-          <div class="contact-line"><span class="ico"><svg><use href="#i-phone"/></svg></span><span><small>الهاتف الموحد</small><span id="infoPhone">920 011 480</span></span></div>
-          <div class="contact-line"><span class="ico"><svg><use href="#i-whatsapp"/></svg></span><span><small>واتساب</small><span id="infoWhats">+966 55 214 8890</span></span></div>
-          <div class="contact-line"><span class="ico"><svg><use href="#i-mail"/></svg></span><span><small>البريد الإلكتروني</small><span id="infoEmail">care@sallatly.sa</span></span></div>
-          <div class="contact-line"><span class="ico"><svg><use href="#i-clock"/></svg></span><span><small>ساعات العمل</small><span id="infoHours">يومياً ٧ ص - ١٢ م</span></span></div>
+          <div class="contact-line"><span class="ico"><svg><use href="#i-phone"/></svg></span><span><small>الهاتف الموحد</small><span id="infoPhone" class="num">920 011 480</span></span></div>
+          <div class="contact-line"><span class="ico"><svg><use href="#i-whatsapp"/></svg></span><span><small>واتساب</small><span id="infoWhats" class="num">+966 55 214 8890</span></span></div>
+          <div class="contact-line"><span class="ico"><svg><use href="#i-mail"/></svg></span><span><small>البريد الإلكتروني</small><span id="infoEmail" class="num">care@sallatly.sa</span></span></div>
+          <div class="contact-line"><span class="ico"><svg><use href="#i-clock"/></svg></span><span><small>ساعات العمل</small><span id="infoHours">يومياً من 7 صباحاً حتى منتصف الليل</span></span></div>
         </div>
         <form class="contact-form" id="contactForm">
           <div class="alert" id="contactAlert"></div>
@@ -280,7 +281,7 @@
     <div class="footer-top">
       <div class="footer-brand">
         <span class="brand-name">Salla<span style="color:#F5A24B">tly</span></span>
-        <p>بقالة طازجة تُقطف وتُعبأ يومياً في فروعنا بالرياض وجدة، وتوصلك إلى باب منزلك خلال ٣٠ دقيقة.</p>
+        <p>بقالة طازجة تُقطف وتُعبأ يومياً في فروعنا بالرياض وجدة، وتصلك إلى باب منزلك خلال 30 دقيقة.</p>
         <div class="socials" style="margin-top:16px">
           <a href="#top" aria-label="إنستغرام"><svg><use href="#i-instagram"/></svg></a>
           <a href="#top" aria-label="إكس"><svg><use href="#i-x"/></svg></a>
@@ -304,15 +305,16 @@
       <div class="footer-col">
         <h4>تواصل</h4>
         <ul>
-          <li id="fPhone">920 011 480</li>
-          <li id="fEmail">care@sallatly.sa</li>
-          <li id="fHours">يومياً ٧ ص - ١٢ م</li>
+          <li id="fPhone" class="num">920 011 480</li>
+          <li id="fEmail" class="num">care@sallatly.sa</li>
+          <li id="fHours">يومياً من 7 صباحاً حتى منتصف الليل</li>
         </ul>
         <div class="footer-pay"><span>مدى</span><span>Visa</span><span>Mastercard</span><span>Apple Pay</span><span>الدفع عند الاستلام</span></div>
       </div>
     </div>
     <div class="footer-bottom">
-      <span>© ٢٠٢٦ سلّتي Sallatly — جميع الحقوق محفوظة.</span>
+      <span>© 2026 سلّتي Sallatly — جميع الحقوق محفوظة.</span>
+      <span class="credit">تصميم وتطوير <a href="https://github.com/OmarAbdElAziz2" target="_blank" rel="noopener">Omar Abdelaziz</a></span>
       <span>الأسعار تشمل ضريبة القيمة المضافة.</span>
     </div>
   </div>
