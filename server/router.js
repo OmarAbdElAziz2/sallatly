@@ -187,7 +187,7 @@ router.patch('/admin/orders/:id', requireAuth, requireAdmin, wrap(async (req, re
   const allowed = ['pending', 'confirmed', 'packing', 'delivering', 'delivered', 'canceled'];
   const { status } = req.body || {};
   if (!allowed.includes(status)) return res.status(400).json({ error: 'invalid_status' });
-  const order = await Order.findByIdAndUpdate(req.params.id, { status }, { new: true });
+  const order = await Order.findByIdAndUpdate(req.params.id, { status }, { returnDocument: 'after' });
   if (!order) return res.status(404).json({ error: 'not_found' });
   return res.json({ order });
 }));
@@ -197,7 +197,7 @@ router.get('/admin/messages', requireAuth, requireAdmin, wrap(async (req, res) =
 }));
 
 router.patch('/admin/messages/:id', requireAuth, requireAdmin, wrap(async (req, res) => {
-  const message = await Message.findByIdAndUpdate(req.params.id, { handled: true }, { new: true });
+  const message = await Message.findByIdAndUpdate(req.params.id, { handled: true }, { returnDocument: 'after' });
   if (!message) return res.status(404).json({ error: 'not_found' });
   return res.json({ message });
 }));
