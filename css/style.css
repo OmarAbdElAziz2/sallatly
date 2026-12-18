@@ -826,13 +826,13 @@ p { margin: 0; }
   .header-inner { height: 70px; gap: 14px; }
   .search { display: none; }
   .nav-aside { display: none; }
-  .hero { grid-template-columns: 1fr; padding: 32px 26px 0; min-height: 0; text-align: center; }
+  .hero { grid-template-columns: 1fr; padding: 32px 22px 24px; min-height: 0; text-align: center; }
   .hero-copy { max-width: none; }
   .hero p { margin-inline: auto; }
   .hero-cta { justify-content: center; }
-  .hero-media { min-height: 290px; margin-top: 18px; }
-  .hero-photo { width: 218px; height: 274px; }
-  .hero-badge { inset-inline-start: auto; inset-inline-end: 0; bottom: 10px; }
+  .hero-media { min-height: 0; margin-top: 22px; flex-direction: column; align-items: center; gap: 14px; }
+  .hero-photo { width: 206px; height: 252px; }
+  .hero-badge { position: static; inset: auto; margin: 0 auto; }
   .trust-grid { grid-template-columns: 1fr 1fr; }
   .trust-item:nth-child(3)::before { display: none; }
   .branch-grid, .review-grid { grid-template-columns: 1fr; }
