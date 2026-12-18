@@ -873,6 +873,7 @@ p { margin: 0; }
   .drawer { width: 100vw; }
   .modal-card { padding: 22px; }
   .search-mobile { display: flex !important; }
+  .search-mobile .search { display: flex !important; max-width: none; width: 100%; }
 }
 .search-mobile { display: none; padding: 0 0 10px; }
 .search-mobile .search-box { height: 44px; }
